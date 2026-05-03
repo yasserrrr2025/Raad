@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار لغتي التفاعلي - البطل الصغير</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#bbf7d0 2px, transparent 2px);
+            background-size: 30px 30px;
+            scroll-behavior: smooth;
+        }
+        .correct-anim {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background-color: #86efac !important; /* Green */
+            color: #14532d !important;
+            border-color: #22c55e !important;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+        }
+        .wrong-anim {
+            animation: shake 0.5s;
+            background-color: #fca5a5 !important; /* Red */
+            color: #7f1d1d !important;
+            border-color: #ef4444 !important;
+        }
+        /* New Neutral Selection Style */
+        .selected-neutral {
+            background-color: #dbeafe !important; /* Soft Blue */
+            border-color: #3b82f6 !important;
+            color: #1e3a8a !important;
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        input[type="text"] {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 4px solid #fff;
+            position: relative;
+        }
+        
+        /* Inline Celebration Card */
+        #celebration {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.2);
+            border: 6px solid #4ade80; /* Green border */
+            padding: 3rem 2rem;
+            margin-bottom: 2rem;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .star { font-size: 5rem; animation: spin 3s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .drop-active {
+            background-color: #eff6ff !important;
+            border-color: #3b82f6 !important;
+        }
+
+        /* Marker Icon for teacher grading */
+        .grade-marker {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            font-size: 1.5rem;
+            z-index: 20;
+            animation: popIn 0.3s forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-20">
+
+    <div class="max-w-4xl mx-auto pt-8 px-4" id="exam-container">
+        
+        <!-- Celebration Screen (Now appears inside the page above the header) -->
+        <div id="celebration">
+            <div id="celebration-emoji" class="star mb-4">🌟</div>
+            <h1 id="celebration-title" class="text-5xl font-black text-green-600 mb-4 text-center px-4">أنت بطل رائع!</h1>
+            <p class="text-2xl font-bold text-gray-700 mb-4">الدرجة النهائية:</p>
+            <div class="text-7xl font-black text-yellow-500 drop-shadow-md" id="final-score-display">٢٠ / ٢٠</div>
+            <p class="mt-6 text-gray-500 font-bold text-lg">👇 مرر للأسفل لمراجعة إجاباتك 👇</p>
+        </div>
+
+        <!-- Header -->
+        <header class="glass-card p-6 mb-8 border-t-8 border-t-blue-400 relative overflow-hidden" id="header-section">
+            <div class="absolute -top-10 -right-10 text-9xl opacity-10">📚</div>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+                <div class="text-center md:text-right">
+                    <h1 class="text-3xl font-black text-blue-600 mb-2">اختبار لغتي الممتع 🎈</h1>
+                    <p class="text-lg font-bold text-gray-500">للصف الأول الابتدائي - الفصل الدراسي الثاني</p>
+                </div>
+                <div class="flex gap-4 items-center bg-yellow-100 p-4 rounded-2xl border-2 border-yellow-300 shadow-inner">
+                    <span class="text-4xl">🏆</span>
+                    <div class="text-center">
+                        <span class="block text-sm font-bold text-yellow-700">الدرجة</span>
+                        <span id="total-score" class="text-3xl font-black text-yellow-600 transition-all duration-300">٠ / ٢٠</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex flex-col sm:flex-row gap-4 relative z-10">
+                <input type="text" placeholder="اسم البطل / البطلة 🦸‍♂️🦸‍♀️" class="flex-1 p-3 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none shadow-sm text-right">
+                <input type="text" placeholder="الصف 🏫" class="w-full sm:w-1/3 p-3 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none shadow-sm text-right">
+            </div>
+        </header>
+
+        <!-- Section 1: Reading -->
+        <section class="glass-card p-6 mb-8 border-t-8 border-t-pink-400">
+            <h2 class="text-2xl font-bold text-pink-600 mb-4 flex items-center gap-2">
+                <span>١. أقرأ النص بتركيز:</span> <span>📖</span>
+            </h2>
+            <div class="bg-pink-50 p-6 rounded-2xl border-2 border-pink-200 leading-loose text-xl font-bold text-gray-700 shadow-inner">
+                <p><span class="text-blue-600">صالح :</span> الْحَمْدُ لله عَلَى سَلامَتِكَ يَا مُحَمَّد .</p>
+                <p><span class="text-green-600">مُحَمَّد :</span> سَلَّمَكَ اللهُ يَا صَدِيقِي .</p>
+                <p><span class="text-blue-600">صالح :</span> خُذْ هَذَا الدَّوَاء .</p>
+                <p><span class="text-green-600">مُحَمَّد :</span> هَذَا عَسَلٌ وَلَيْسَ دَوَاءً!</p>
+                <p><span class="text-purple-600">الطَّبِيب :</span> خُذْ الْعَسَلَ يَا مُحَمَّدُ وَلا تَتَرَدَّدْ ، فَالْعَسَلُ دَوَاءٌ لأَلَمِ الْبَطْن .</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Extraction Game -->
+        <section class="glass-card p-6 mb-8 border-t-8 border-t-purple-400" id="sec-2">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-purple-600 flex items-center gap-2">
+                    <span>٢. صائد الكلمات (استخرج من النص):</span> <span>🕵️‍♂️</span>
+                </h2>
+                <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg font-bold border border-purple-300">١٠ درجات</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="q-item bg-gray-50 p-4 rounded-xl border-2 border-gray-200 relative">
+                    <p class="font-bold mb-3 text-lg">كلمة بها <span class="text-purple-600">مد بالألف</span>:</p>
+                    <div class="flex gap-2 justify-center">
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الْحَمْدُ</button>
+                        <button onclick="selectMCQ(this, true)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">صَالِح</button>
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">عَسَل</button>
+                    </div>
+                </div>
+
+                <div class="q-item bg-gray-50 p-4 rounded-xl border-2 border-gray-200 relative">
+                    <p class="font-bold mb-3 text-lg">كلمة بها <span class="text-purple-600">مد بالياء</span>:</p>
+                    <div class="flex gap-2 justify-center">
+                        <button onclick="selectMCQ(this, true)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">صَدِيقِي</button>
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">مُحَمَّد</button>
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">لله</button>
+                    </div>
+                </div>
+
+                <div class="q-item bg-gray-50 p-4 rounded-xl border-2 border-gray-200 relative">
+                    <p class="font-bold mb-3 text-lg">كلمة بها <span class="text-purple-600">لام قمرية</span>:</p>
+                    <div class="flex gap-2 justify-center">
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الدَّوَاء</button>
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الطَّبِيب</button>
+                        <button onclick="selectMCQ(this, true)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الْحَمْدُ</button>
+                    </div>
+                </div>
+
+                <div class="q-item bg-gray-50 p-4 rounded-xl border-2 border-gray-200 relative">
+                    <p class="font-bold mb-3 text-lg">كلمة بها <span class="text-purple-600">لام شمسية</span>:</p>
+                    <div class="flex gap-2 justify-center">
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الْعَسَل</button>
+                        <button onclick="selectMCQ(this, true)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الطَّبِيب</button>
+                        <button onclick="selectMCQ(this, false)" class="flex-1 bg-white border-2 border-purple-200 p-2 rounded-lg font-bold text-lg transition">الْبَطْن</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Tanween -->
+        <section class="glass-card p-6 mb-8 border-t-8 border-t-yellow-400" id="sec-3">
+            <h2 class="text-2xl font-bold text-yellow-600 mb-4 flex items-center gap-2">
+                <span>٣. سحر التنوين (انقر على الشكل الصحيح):</span> <span>✨</span>
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="bg-yellow-100">
+                            <th class="p-3 border-2 border-yellow-200 rounded-tr-xl font-bold text-lg">الكلمة</th>
+                            <th class="p-3 border-2 border-yellow-200 font-bold text-lg">تنوين ضم ( ٌ )</th>
+                            <th class="p-3 border-2 border-yellow-200 font-bold text-lg">تنوين كسر ( ٍ )</th>
+                            <th class="p-3 border-2 border-yellow-200 rounded-tl-xl font-bold text-lg">تنوين فتح ( ً )</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Row 1 -->
+                        <tr>
+                            <td class="p-4 border-2 border-yellow-200 bg-white font-black text-2xl text-blue-800">دَوَاء</td>
+                            <td class="p-3 border-2 border-yellow-200 bg-gray-50">
+                                <div class="q-item flex flex-col gap-2 relative">
+                                    <button onclick="selectTanweenBtn(this, true)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءٌ</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءً</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءٍ</button>
+                                </div>
+                            </td>
+                            <td class="p-3 border-2 border-yellow-200 bg-gray-50">
+                                <div class="q-item flex flex-col gap-2 relative">
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءٌ</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءً</button>
+                                    <button onclick="selectTanweenBtn(this, true)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءٍ</button>
+                                </div>
+                            </td>
+                            <td class="p-3 border-2 border-yellow-200 bg-gray-50">
+                                <div class="q-item flex flex-col gap-2 relative">
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءًا</button>
+                                    <button onclick="selectTanweenBtn(this, true)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءً</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">دَوَاءن</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- Row 2 -->
+                        <tr>
+                            <td class="p-4 border-2 border-yellow-200 bg-white font-black text-2xl text-blue-800">عَسَل</td>
+                            <td class="p-3 border-2 border-yellow-200 bg-gray-50">
+                                <div class="q-item flex flex-col gap-2 relative">
+                                    <button onclick="selectTanweenBtn(this, true)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلٌ</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلاً</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلٍ</button>
+                                </div>
+                            </td>
+                            <td class="p-3 border-2 border-yellow-200 bg-gray-50">
+                                <div class="q-item flex flex-col gap-2 relative">
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلٌ</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلاً</button>
+                                    <button onclick="selectTanweenBtn(this, true)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلٍ</button>
+                                </div>
+                            </td>
+                            <td class="p-3 border-2 border-yellow-200 bg-gray-50">
+                                <div class="q-item flex flex-col gap-2 relative">
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلً</button>
+                                    <button onclick="selectTanweenBtn(this, true)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلاً</button>
+                                    <button onclick="selectTanweenBtn(this, false)" class="bg-white border-2 border-yellow-300 rounded-lg py-2 font-bold text-xl transition">عَسَلٌ</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 4: Sentence Builder -->
+        <section class="glass-card p-6 mb-8 border-t-8 border-t-green-400" id="sec-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-green-600 flex items-center gap-2">
+                    <span>٤. قطار الجمل (انقر لترتيبها في المستطيل):</span> <span>🚂</span>
+                </h2>
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-lg font-bold border border-green-300">٢ درجة</span>
+            </div>
+
+            <!-- Sentence 1 -->
+            <div class="mb-8 bg-green-50 p-4 rounded-xl border border-green-200 shadow-inner">
+                <div class="flex justify-center gap-3 flex-wrap mb-4" id="pool1">
+                    <button onclick="moveWord(this, 'target1', 'pool1')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">اللهُ</button>
+                    <button onclick="moveWord(this, 'target1', 'pool1')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">يَا</button>
+                    <button onclick="moveWord(this, 'target1', 'pool1')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">سَلَّمَكَ</button>
+                    <button onclick="moveWord(this, 'target1', 'pool1')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">صَدِيقِي</button>
+                </div>
+                <div class="q-target min-h-[60px] bg-white rounded-xl border-dashed border-4 border-green-300 p-2 flex gap-2 justify-center flex-wrap items-center relative transition-colors" 
+                     id="target1" data-expected="سَلَّمَكَ اللهُ يَا صَدِيقِي">
+                </div>
+            </div>
+
+            <!-- Sentence 2 -->
+            <div class="bg-green-50 p-4 rounded-xl border border-green-200 shadow-inner">
+                <div class="flex justify-center gap-3 flex-wrap mb-4" id="pool2">
+                    <button onclick="moveWord(this, 'target2', 'pool2')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">لَكَ</button>
+                    <button onclick="moveWord(this, 'target2', 'pool2')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">صَدِيقِي</button>
+                    <button onclick="moveWord(this, 'target2', 'pool2')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">شُكْرًا</button>
+                    <button onclick="moveWord(this, 'target2', 'pool2')" class="bg-white border-2 border-green-400 text-green-800 px-6 py-2 rounded-full font-bold text-xl hover:bg-green-100 transition shadow-sm">يَا</button>
+                </div>
+                <div class="q-target min-h-[60px] bg-white rounded-xl border-dashed border-4 border-green-300 p-2 flex gap-2 justify-center flex-wrap items-center relative transition-colors" 
+                     id="target2" data-expected="شُكْرًا لَكَ يَا صَدِيقِي">
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Fill in the Blanks -->
+        <section class="glass-card p-6 mb-8 border-t-8 border-t-blue-400" id="sec-5">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                    <span>٥. ضع الكلمة في المكان المناسب:</span> <span>🧩</span>
+                </h2>
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg font-bold border border-blue-300">٢ درجة</span>
+            </div>
+            
+            <p class="text-center text-gray-500 mb-4 font-bold">💡 اسحب الكلمة أو انقر عليها لتملأ الفراغ. (للتراجع، اضغط على الفراغ).</p>
+
+            <div class="flex justify-center gap-4 flex-wrap mb-10 bg-blue-50 p-6 rounded-xl border-2 border-blue-200 shadow-inner min-h-[80px]" id="word-bank">
+                <div draggable="true" ondragstart="drag(event)" onclick="selectWordForDrop(this)" id="drag-w1" class="cursor-grab active:cursor-grabbing bg-white border-2 border-blue-400 text-blue-800 px-6 py-2 rounded-xl font-black text-2xl shadow-md transition-transform hover:-translate-y-1 select-none">دَوَاءٌ</div>
+                <div draggable="true" ondragstart="drag(event)" onclick="selectWordForDrop(this)" id="drag-w2" class="cursor-grab active:cursor-grabbing bg-white border-2 border-blue-400 text-blue-800 px-6 py-2 rounded-xl font-black text-2xl shadow-md transition-transform hover:-translate-y-1 select-none">الْعَسَلَ</div>
+                <div draggable="true" ondragstart="drag(event)" onclick="selectWordForDrop(this)" id="drag-w3" class="cursor-grab active:cursor-grabbing bg-white border-2 border-blue-400 text-blue-800 px-6 py-2 rounded-xl font-black text-2xl shadow-md transition-transform hover:-translate-y-1 select-none">الْبَطْنِ</div>
+                <div draggable="true" ondragstart="drag(event)" onclick="selectWordForDrop(this)" id="drag-w4" class="cursor-grab active:cursor-grabbing bg-white border-2 border-blue-400 text-blue-800 px-6 py-2 rounded-xl font-black text-2xl shadow-md transition-transform hover:-translate-y-1 select-none">تَتَرَدَّدْ</div>
+            </div>
+
+            <div class="text-3xl leading-[3rem] font-bold text-gray-700 space-y-8">
+                <div class="relative">
+                    <span class="text-blue-600">الطَّبِيبُ :</span> خُذْ 
+                    <span class="blank-spot relative inline-flex justify-center items-center mx-2 min-w-[120px] h-12 bg-gray-100 border-b-4 border-dashed border-gray-400 text-blue-800 align-bottom rounded-t-lg cursor-pointer transition-all"
+                          data-expected="الْعَسَلَ" ondrop="dropWordInBlank(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" onclick="tapWordInBlank(this)">
+                    </span>
+                    يَا مُحَمَّدُ وَلا 
+                    <span class="blank-spot relative inline-flex justify-center items-center mx-2 min-w-[120px] h-12 bg-gray-100 border-b-4 border-dashed border-gray-400 text-blue-800 align-bottom rounded-t-lg cursor-pointer transition-all"
+                          data-expected="تَتَرَدَّدْ" ondrop="dropWordInBlank(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" onclick="tapWordInBlank(this)">
+                    </span>
+                </div>
+                <div class="relative mt-4">
+                    فَالْعَسَلُ 
+                    <span class="blank-spot relative inline-flex justify-center items-center mx-2 min-w-[120px] h-12 bg-gray-100 border-b-4 border-dashed border-gray-400 text-blue-800 align-bottom rounded-t-lg cursor-pointer transition-all"
+                          data-expected="دَوَاءٌ" ondrop="dropWordInBlank(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" onclick="tapWordInBlank(this)">
+                    </span>
+                    لأَلَمِ 
+                    <span class="blank-spot relative inline-flex justify-center items-center mx-2 min-w-[120px] h-12 bg-gray-100 border-b-4 border-dashed border-gray-400 text-blue-800 align-bottom rounded-t-lg cursor-pointer transition-all"
+                          data-expected="الْبَطْنِ" ondrop="dropWordInBlank(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" onclick="tapWordInBlank(this)">
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Syllables -->
+        <section class="glass-card p-6 mb-8 border-t-8 border-t-red-400" id="sec-6">
+             <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-red-600 flex items-center gap-2">
+                    <span>٦. اكتب المقطع الساكن:</span> <span>✂️</span>
+                </h2>
+                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-lg font-bold border border-red-300">٤ درجات</span>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="bg-red-100 text-red-800">
+                            <th class="p-4 border-2 border-red-200 rounded-tr-xl font-bold text-xl w-1/4">الْكَلِمَة</th>
+                            <th class="p-4 border-2 border-red-200 font-bold text-xl w-1/4">الْعَسَل</th>
+                            <th class="p-4 border-2 border-red-200 font-bold text-xl w-1/4">شُكْرًا</th>
+                            <th class="p-4 border-2 border-red-200 font-bold text-xl w-1/4">لَيْسَ</th>
+                            <th class="p-4 border-2 border-red-200 rounded-tl-xl font-bold text-xl w-1/4">الْحَمْدُ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white">
+                            <td class="p-4 border-2 border-red-200 font-bold text-lg bg-red-50 text-red-800">المقطع الساكن</td>
+                            <td class="p-4 border-2 border-red-200 relative q-input-container">
+                                <input type="text" data-expected='["الْ", "ال"]' class="q-input w-full p-2 border-b-4 border-gray-300 focus:border-blue-400 focus:outline-none bg-gray-50 rounded transition-colors" placeholder="اكتب هنا">
+                            </td>
+                            <td class="p-4 border-2 border-red-200 relative q-input-container">
+                                <input type="text" data-expected='["شُكْ", "شك"]' class="q-input w-full p-2 border-b-4 border-gray-300 focus:border-blue-400 focus:outline-none bg-gray-50 rounded transition-colors" placeholder="اكتب هنا">
+                            </td>
+                            <td class="p-4 border-2 border-red-200 relative q-input-container">
+                                <input type="text" data-expected='["لَيْ", "لي"]' class="q-input w-full p-2 border-b-4 border-gray-300 focus:border-blue-400 focus:outline-none bg-gray-50 rounded transition-colors" placeholder="اكتب هنا">
+                            </td>
+                            <td class="p-4 border-2 border-red-200 relative q-input-container">
+                                <input type="text" data-expected='["الْ", "ال", "حَمْ", "حم"]' class="q-input w-full p-2 border-b-4 border-gray-300 focus:border-blue-400 focus:outline-none bg-gray-50 rounded transition-colors" placeholder="اكتب هنا">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-sm text-gray-500 mt-2 text-center">* اكتب المقطع الساكن فقط (حرفين)</p>
+            </div>
+        </section>
+
+        <!-- Final Submit -->
+        <div class="text-center mt-10 mb-10">
+            <button id="final-submit-btn" onclick="startTeacherGrading()" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-black text-3xl py-4 px-12 rounded-full shadow-xl transform transition hover:scale-105">
+                أنهيت الاختبار 🏆
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Convert English numbers to Arabic numbers visually
+        function toArabicNum(num) {
+            return num.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+        }
+
+        // --- SECTION 2 & 3: Selection Logic (Neutral) ---
+        function selectMCQ(btn, isCorrect) {
+            let container = btn.closest('.q-item');
+            let buttons = container.querySelectorAll('button');
+            
+            // Reset styles for all
+            buttons.forEach(b => {
+                b.classList.remove('selected-neutral');
+            });
+
+            // Set neutral active style
+            btn.classList.add('selected-neutral');
+            
+            // Store the student's answer state for later grading
+            container.dataset.answered = "true";
+            container.dataset.isCorrect = isCorrect;
+        }
+
+        function selectTanweenBtn(btn, isCorrect) {
+            let container = btn.closest('.q-item');
+            let buttons = container.querySelectorAll('button');
+            
+            buttons.forEach(b => {
+                b.classList.remove('selected-neutral');
+                b.style.opacity = '0.5'; // Dim others slightly
+            });
+
+            btn.classList.add('selected-neutral');
+            btn.style.opacity = '1';
+            
+            container.dataset.answered = "true";
+            container.dataset.isCorrect = isCorrect;
+        }
+
+        // --- SECTION 4: Sentence Builder (Neutral movement) ---
+        function moveWord(btn, targetId, poolId) {
+            let currentContainerId = btn.parentElement.id;
+            let destContainer = currentContainerId === poolId ? document.getElementById(targetId) : document.getElementById(poolId);
+            
+            btn.style.transform = "scale(0)";
+            setTimeout(() => {
+                destContainer.appendChild(btn);
+                btn.style.transform = "scale(1)";
+                
+                // Keep styling neutral blue instead of green/red during building
+                if (destContainer.classList.contains('q-target')) {
+                    btn.classList.replace('bg-white', 'bg-blue-50');
+                    btn.classList.replace('border-green-400', 'border-blue-400');
+                    btn.classList.replace('text-green-800', 'text-blue-800');
+                    destContainer.classList.add('border-solid', 'border-blue-300');
+                    destContainer.classList.remove('border-dashed');
+                } else {
+                    btn.classList.replace('bg-blue-50', 'bg-white');
+                    btn.classList.replace('border-blue-400', 'border-green-400');
+                    btn.classList.replace('text-blue-800', 'text-green-800');
+                    
+                    // If target is empty, revert dashed border
+                    if(document.getElementById(targetId).children.length === 0) {
+                        document.getElementById(targetId).classList.add('border-dashed');
+                        document.getElementById(targetId).classList.remove('border-solid', 'border-blue-300');
+                    }
+                }
+            }, 150);
+        }
+
+        // --- SECTION 5: Drag & Drop (Neutral) ---
+        let activeTouchWord = null;
+        let activeTouchElement = null;
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.innerText);
+            ev.dataTransfer.setData("sourceId", ev.target.id);
+            clearTouchSelection();
+        }
+        function allowDrop(ev) { ev.preventDefault(); ev.target.classList.add('drop-active'); }
+        function leaveDrop(ev) { ev.target.classList.remove('drop-active'); }
+        function dropWordInBlank(ev) {
+            ev.preventDefault();
+            ev.target.classList.remove('drop-active');
+            let data = ev.dataTransfer.getData("text");
+            let sourceId = ev.dataTransfer.getData("sourceId");
+            placeWordInBlank(ev.target, data, document.getElementById(sourceId));
+        }
+
+        function selectWordForDrop(el) {
+            clearTouchSelection();
+            activeTouchElement = el;
+            activeTouchWord = el.innerText;
+            el.classList.add('ring-4', 'ring-blue-400', 'scale-110');
+        }
+        function clearTouchSelection() {
+            if (activeTouchElement) {
+                activeTouchElement.classList.remove('ring-4', 'ring-blue-400', 'scale-110');
+            }
+            activeTouchElement = null; activeTouchWord = null;
+        }
+
+        function tapWordInBlank(targetEl) {
+            if (!activeTouchWord) {
+                if (targetEl.innerText && targetEl.dataset.sourceId) returnWordToBank(targetEl);
+                return;
+            }
+            placeWordInBlank(targetEl, activeTouchWord, activeTouchElement);
+        }
+
+        function placeWordInBlank(targetEl, wordText, sourceElement) {
+            if (targetEl.innerText && targetEl.dataset.sourceId) returnWordToBank(targetEl);
+            targetEl.innerText = wordText;
+            targetEl.classList.remove('border-dashed', 'border-gray-400');
+            targetEl.classList.add('border-solid', 'border-blue-400', 'bg-blue-50'); // Neutral blue
+            
+            if (sourceElement) {
+                targetEl.dataset.sourceId = sourceElement.id;
+                sourceElement.style.visibility = 'hidden'; 
+            }
+            clearTouchSelection();
+        }
+
+        function returnWordToBank(targetEl) {
+            let sourceId = targetEl.dataset.sourceId;
+            if (sourceId) {
+                let sourceElement = document.getElementById(sourceId);
+                if (sourceElement) sourceElement.style.visibility = 'visible';
+            }
+            targetEl.innerText = '';
+            delete targetEl.dataset.sourceId;
+            targetEl.classList.add('border-dashed', 'border-gray-400');
+            targetEl.classList.remove('border-solid', 'border-blue-400', 'bg-blue-50');
+        }
+
+
+        // --- THE MAGIC: TEACHER GRADING ANIMATION ---
+        function startTeacherGrading() {
+            let btn = document.getElementById('final-submit-btn');
+            btn.innerText = "جاري التصحيح... 👨‍🏫";
+            btn.classList.replace('from-blue-500', 'from-gray-500');
+            btn.classList.replace('to-purple-600', 'to-gray-600');
+            
+            // Prevent further edits during grading
+            document.body.style.pointerEvents = 'none';
+
+            // Scroll to top slowly to start grading
+            document.getElementById('header-section').scrollIntoView({ behavior: 'smooth' });
+
+            let evaluators = []; // Array of { element: HTMLElement, isCorrect: boolean }
+
+            // 1. Collect Sec 2 & 3 Answers
+            document.querySelectorAll('.q-item').forEach(item => {
+                let isCorrect = item.dataset.isCorrect === "true";
+                let answered = item.dataset.answered === "true";
+                evaluators.push({ el: item, correct: answered && isCorrect });
+            });
+
+            // 2. Collect Sec 4 Answers
+            document.querySelectorAll('.q-target').forEach(target => {
+                let currentStr = Array.from(target.querySelectorAll('button')).map(b => b.innerText.trim()).join(' ');
+                let expected = target.dataset.expected;
+                evaluators.push({ el: target, correct: currentStr === expected && currentStr !== "" });
+            });
+
+            // 3. Collect Sec 5 Answers
+            document.querySelectorAll('.blank-spot').forEach(blank => {
+                let expected = blank.dataset.expected;
+                let current = blank.innerText.trim();
+                evaluators.push({ el: blank, correct: current === expected });
+            });
+
+            // 4. Collect Sec 6 Answers
+            document.querySelectorAll('.q-input').forEach(input => {
+                let expectedArr = JSON.parse(input.dataset.expected);
+                let current = input.value.trim();
+                let parentTd = input.closest('.q-input-container');
+                evaluators.push({ el: input, correct: expectedArr.includes(current), parentBox: parentTd });
+            });
+
+            // Start Animation Sequence
+            let currentScore = 0;
+            let delayTime = 800; // start after scrolling
+            let stepDelay = 300; // time between checking each item
+
+            evaluators.forEach((item, index) => {
+                setTimeout(() => {
+                    // Create Teacher Marker
+                    let marker = document.createElement('div');
+                    marker.className = "grade-marker";
+                    
+                    if (item.correct) {
+                        currentScore++;
+                        marker.innerHTML = "✔️";
+                        marker.style.color = "#16a34a"; // Dark green
+                        
+                        // Highlight element
+                        item.el.classList.add('correct-anim');
+                        item.el.style.border = "3px solid #22c55e";
+                        if(item.parentBox) item.parentBox.classList.add('bg-green-100');
+
+                        // Live update score header
+                        document.getElementById('total-score').innerText = `${toArabicNum(currentScore)} / ٢٠`;
+                        document.getElementById('total-score').classList.add('scale-125', 'text-green-600');
+                        setTimeout(() => document.getElementById('total-score').classList.remove('scale-125', 'text-green-600'), 200);
+
+                    } else {
+                        marker.innerHTML = "❌";
+                        marker.style.color = "#dc2626"; // Dark red
+                        
+                        item.el.classList.add('wrong-anim');
+                        item.el.style.border = "3px solid #ef4444";
+                        if(item.parentBox) item.parentBox.classList.add('bg-red-100');
+                    }
+
+                    // Append marker (ensure parent is relative)
+                    let targetElement = item.parentBox ? item.parentBox : item.el;
+                    targetElement.appendChild(marker);
+
+                }, delayTime);
+                delayTime += stepDelay;
+            });
+
+            // Final Celebration after all grading is done
+            setTimeout(() => {
+                showFinalCelebration(currentScore);
+            }, delayTime + 1000);
+        }
+
+        function showFinalCelebration(score) {
+            // Restore pointer events globally so user can scroll
+            document.body.style.pointerEvents = 'auto'; 
+            
+            // Disable all interactive elements inside the exam so they can't change their answers
+            document.querySelectorAll('button:not(#final-submit-btn), input, .blank-spot, [draggable="true"]').forEach(el => {
+                el.style.pointerEvents = 'none';
+            });
+
+            let celebBox = document.getElementById('celebration');
+            let title = document.getElementById('celebration-title');
+            let emoji = document.getElementById('celebration-emoji');
+            
+            document.getElementById('final-score-display').innerText = `${toArabicNum(score)} / ٢٠`;
+
+            // Custom messages based on score out of 20
+            if (score === 20) {
+                title.innerText = "أنت بطل رائع وعبقري!";
+                title.className = "text-5xl font-black text-green-600 mb-4 text-center px-4";
+                emoji.innerText = "🏆🌟";
+            } else if (score >= 15) {
+                title.innerText = "ممتاز! نتيجة رائعة يا بطل";
+                title.className = "text-5xl font-black text-blue-600 mb-4 text-center px-4";
+                emoji.innerText = "👏⭐";
+            } else if (score >= 10) {
+                title.innerText = "جيد! لقد حاولت بجد";
+                title.className = "text-5xl font-black text-yellow-600 mb-4 text-center px-4";
+                emoji.innerText = "👍😊";
+            } else {
+                title.innerText = "لا بأس! حاول مرة أخرى لتكون الأفضل";
+                title.className = "text-4xl font-black text-orange-500 mb-4 text-center px-4 leading-relaxed";
+                emoji.innerText = "💪📚";
+            }
+
+            // Show the inline celebration box
+            celebBox.style.display = 'flex';
+            celebBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Update main submit button at the bottom
+            let finalBtn = document.getElementById('final-submit-btn');
+            finalBtn.innerText = "إعادة الاختبار 🔄";
+            finalBtn.className = "bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-black text-3xl py-4 px-12 rounded-full shadow-xl transform transition hover:scale-105";
+            finalBtn.onclick = () => location.reload();
+        }
+    </script>
+</body>
+</html>
